@@ -1,0 +1,404 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kada Chat</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main class="app">
+
+  <!-- تسجيل الدخول -->
+  <section id="authSection" class="auth-section">
+    <div class="auth-logo">💬 Kada Chat</div>
+    <p>تواصل مع أصدقائك</p>
+
+    <input type="email" id="email" placeholder="البريد الإلكتروني">
+    <input type="password" id="password" placeholder="كلمة المرور">
+
+    <button id="registerBtn">إنشاء حساب</button>
+    <button id="loginBtn" class="login-btn">تسجيل الدخول</button>
+
+    <p id="authMessage"></p>
+  </section>
+
+  <!-- واجهة الشات -->
+  <section id="chatSection" class="chat-section" hidden>
+    <div class="chat-layout">
+
+      <aside class="sidebar">
+
+        <div class="sidebar-header">
+          <h2>Kada Chat</h2>
+          <span>💬</span>
+        </div>
+
+        <div class="search-box">
+          <input type="text" placeholder="ابحث عن محادثة" disabled>
+        </div>
+
+        <div class="conversation active">
+          <div class="avatar">💬</div>
+          <div class="conversation-info">
+            <strong>المحادثة العامة</strong>
+            <small>تواصل مع الجميع</small>
+          </div>
+        </div>
+
+        <div class="groups-header">
+          <strong>مجموعاتي</strong>
+          <button id="createGroupBtn" type="button">＋</button>
+        </div>
+
+        <div id="groupsList"></div>
+
+        <div class="sidebar-footer">
+          <button id="settingsBtn" class="settings-icon"
+            title="الإعدادات" aria-label="الإعدادات">⚙️</button>
+        </div>
+
+      </aside>
+
+      <section class="chat-area">
+
+        <header class="chat-header">
+          <div class="avatar">💬</div>
+          <div>
+            <strong id="chatTitle">المحادثة العامة</strong>
+            <small id="chatSubtitle">غرفة دردشة عامة</small>
+          </div>
+        </header>
+
+        <div id="messages" class="messages"></div>
+
+        <p id="chatMessage"></p>
+
+        <div id="emojiPicker" class="emoji-picker" hidden>
+          <button type="button">😀</button>
+          <button type="button">😂</button>
+          <button type="button">😍</button>
+          <button type="button">❤️</button>
+          <button type="button">👍</button>
+          <button type="button">🔥</button>
+          <button type="button">🎉</button>
+          <button type="button">😎</button>
+          <button type="button">😭</button>
+          <button type="button">👏</button>
+          <button type="button">🥰</button>
+          <button type="button">🤔</button>
+        </div>
+
+        <div class="send">
+          <button id="emojiBtn" type="button" title="إيموجي">😊</button>
+
+          <input
+            type="text"
+            id="messageInput"
+            placeholder="اكتب رسالتك..."
+            autocomplete="off"
+          >
+
+          <button id="sendBtn" type="button">إرسال ➤</button>
+        </div>
+
+      </section>
+
+    </div>
+  </section>
+
+  <!-- واجهة سيكا AI -->
+  <button id="openSikaBtn" class="sika-open-btn" type="button">
+    ✨ تحدث مع سيكا AI
+  </button>
+
+  <section id="sikaPanel" class="sika-panel" hidden>
+
+    <header class="sika-header">
+      <div>
+        <strong>✨ سيكا AI</strong>
+        <small>مساعدك الذكي في Kada Chat</small>
+      </div>
+      <button id="closeSikaBtn" type="button">✕</button>
+    </header>
+
+    <div id="sikaMessages" class="sika-messages">
+      <div class="sika-bubble sika-bot">
+        أهلاً! أنا سيكا 🤖
+        اسألني عن أي حاجة تحبها.
+      </div>
+    </div>
+
+    <div id="sikaStatus" class="sika-status"></div>
+
+    <form id="sikaForm" class="sika-form">
+      <input
+        id="sikaInput"
+        type="text"
+        placeholder="اكتب رسالتك لسيكا..."
+        maxlength="4000"
+        autocomplete="off"
+        required
+      >
+      <button id="sikaSendBtn" type="submit">إرسال</button>
+    </form>
+
+  </section>
+
+</main>
+
+<!-- نافذة إنشاء مجموعة -->
+<div id="groupModal" class="settings-modal" hidden>
+  <div class="settings-box">
+    <div class="settings-header">
+      <h2>إنشاء مجموعة</h2>
+      <button id="closeGroupModal" class="close-settings">✕</button>
+    </div>
+
+    <label for="groupName">اسم المجموعة</label>
+    <input id="groupName" type="text" placeholder="اكتب اسم المجموعة">
+
+    <label for="groupMembers">بريد أعضاء المجموعة</label>
+    <textarea id="groupMembers"
+      placeholder="اكتب البريد الإلكتروني لكل عضو في سطر منفصل"></textarea>
+
+    <button id="saveGroupBtn">إنشاء المجموعة</button>
+    <p id="groupMessage"></p>
+  </div>
+</div>
+
+<!-- نافذة الإعدادات -->
+<div id="settingsModal" class="settings-modal" hidden>
+  <div class="settings-box whatsapp-settings">
+
+    <div class="settings-header whatsapp-settings-header">
+      <h2 id="settingsTitle">الإعدادات</h2>
+      <button id="closeSettings" class="close-settings">✕</button>
+    </div>
+
+    <div class="profile-card whatsapp-profile">
+      <div class="profile-avatar" id="profileAvatar">👤</div>
+
+      <div class="profile-info">
+        <h3 id="profileName">مستخدم Kada Chat</h3>
+        <p id="profileEmail"></p>
+
+        <label for="profileImageInput" class="profile-upload">
+          📷 تغيير صورة البروفايل
+        </label>
+
+        <input
+          type="file"
+          id="profileImageInput"
+          accept="image/*"
+          hidden
+        >
+      </div>
+    </div>
+
+    <div id="settingsHome" class="settings-menu">
+
+      <button class="settings-item" data-page="accountPage">
+        <div class="settings-item-icon">🗝️</div>
+        <div class="settings-item-info">
+          <strong>الحساب</strong>
+          <small>البريد الإلكتروني وتغيير كلمة المرور</small>
+        </div>
+      </button>
+
+      <button class="settings-item" data-page="chatsPage">
+        <div class="settings-item-icon">💬</div>
+        <div class="settings-item-info">
+          <strong>الدردشات</strong>
+          <small>المظهر ولون التطبيق</small>
+        </div>
+      </button>
+
+      <button class="settings-item" data-page="notificationsPage">
+        <div class="settings-item-icon">🔔</div>
+        <div class="settings-item-info">
+          <strong>الإشعارات</strong>
+          <small>تنبيهات الرسائل</small>
+        </div>
+      </button>
+
+      <button class="settings-item" data-page="storagePage">
+        <div class="settings-item-icon">⭕</div>
+        <div class="settings-item-info">
+          <strong>التخزين والبيانات</strong>
+          <small>مساحة الإعدادات المحفوظة</small>
+        </div>
+      </button>
+
+      <button class="settings-item" data-page="helpPage">
+        <div class="settings-item-icon">❔</div>
+        <div class="settings-item-info">
+          <strong>المساعدة</strong>
+          <small>معلومات ومساعدة التطبيق</small>
+        </div>
+      </button>
+
+      <button class="settings-item" data-page="invitePage">
+        <div class="settings-item-icon">👥</div>
+        <div class="settings-item-info">
+          <strong>دعوة صديق</strong>
+          <small>شارك Kada Chat مع أصدقائك</small>
+        </div>
+      </button>
+
+      <button class="settings-item" data-page="addPersonPage">
+        <div class="settings-item-icon">👤</div>
+        <div class="settings-item-info">
+          <strong>إضافة شخص</strong>
+          <small>ابحث عن شخص باستخدام البريد الإلكتروني</small>
+        </div>
+      </button>
+
+      <div class="app-customization">
+
+        <h3>تخصيص التطبيق</h3>
+
+        <label for="displayName">الاسم الشخصي</label>
+        <input type="text" id="displayName" placeholder="اكتب اسمك">
+
+        <label for="themeSelect">مظهر التطبيق</label>
+        <select id="themeSelect">
+          <option value="light">☀️ الوضع الفاتح</option>
+          <option value="dark">🌙 الوضع الداكن</option>
+        </select>
+
+        <label for="colorSelect">لون التطبيق</label>
+        <select id="colorSelect">
+          <option value="#008069">🟢 أخضر واتساب</option>
+          <option value="#075e54">أخضر داكن</option>
+          <option value="#2563eb">🔵 أزرق</option>
+          <option value="#7c3aed">🟣 بنفسجي</option>
+          <option value="#dc2626">🔴 أحمر</option>
+        </select>
+
+        <label class="notification-setting">
+          <input type="checkbox" id="notificationsToggle">
+          تفعيل إشعارات الرسائل
+        </label>
+
+        <button id="saveSettings" class="save-settings">
+          💾 حفظ الإعدادات
+        </button>
+
+        <p id="settingsMessage"></p>
+      </div>
+
+    </div>
+
+    <div id="settingsPages" hidden>
+
+      <button id="backSettings" class="back-settings">
+        ➜ رجوع للإعدادات
+      </button>
+
+      <section class="settings-page" id="accountPage" hidden>
+        <h3>🗝️ الحساب</h3>
+        <p>البريد الإلكتروني الحالي:</p>
+        <strong id="accountEmail"></strong>
+        <hr>
+        <h4>تغيير كلمة المرور</h4>
+        <p>سنرسل رابط تغيير كلمة المرور إلى بريدك الإلكتروني.</p>
+        <button id="resetPasswordBtn">إرسال رابط تغيير كلمة المرور</button>
+        <p id="accountMessage"></p>
+      </section>
+
+      <section class="settings-page" id="chatsPage" hidden>
+        <h3>💬 الدردشات</h3>
+        <label for="pageTheme">مظهر التطبيق</label>
+        <select id="pageTheme">
+          <option value="light">☀️ الوضع الفاتح</option>
+          <option value="dark">🌙 الوضع الداكن</option>
+        </select>
+        <label for="pageColor">لون التطبيق</label>
+        <select id="pageColor">
+          <option value="#008069">أخضر</option>
+          <option value="#075e54">أخضر داكن</option>
+          <option value="#2563eb">أزرق</option>
+          <option value="#7c3aed">بنفسجي</option>
+          <option value="#dc2626">أحمر</option>
+        </select>
+        <button id="saveChatSettings">حفظ التغييرات</button>
+        <p id="chatSettingsMessage"></p>
+      </section>
+
+      <section class="settings-page" id="notificationsPage" hidden>
+        <h3>🔔 الإشعارات</h3>
+        <p>السماح للتطبيق بإرسال إشعارات المتصفح.</p>
+        <label class="notification-setting">
+          <input type="checkbox" id="pageNotifications">
+          تفعيل الإشعارات
+        </label>
+        <p id="notificationMessage"></p>
+      </section>
+
+      <section class="settings-page" id="storagePage" hidden>
+        <h3>⭕ التخزين والبيانات</h3>
+        <p>مساحة إعدادات التطبيق المحفوظة:</p>
+        <strong id="storageSize">جارٍ الحساب...</strong>
+        <p>يمكنك مسح إعدادات التطبيق المحفوظة على هذا المتصفح.</p>
+        <button id="clearSettingsBtn">مسح الإعدادات المحفوظة</button>
+        <p id="storageMessage"></p>
+      </section>
+
+      <section class="settings-page" id="helpPage" hidden>
+        <h3>❔ المساعدة</h3>
+        <h4>كيف أستخدم Kada Chat؟</h4>
+        <p>1. أنشئ حسابًا أو سجّل الدخول.</p>
+        <p>2. افتح المحادثة العامة.</p>
+        <p>3. اكتب رسالتك واضغط إرسال.</p>
+        <p>4. استخدم الإعدادات لتغيير المظهر والإشعارات.</p>
+        <hr>
+        <p>إذا واجهت مشكلة، راجع رسالة الخطأ الظاهرة في التطبيق.</p>
+      </section>
+
+      <section class="settings-page" id="invitePage" hidden>
+        <h3>👥 دعوة صديق</h3>
+        <p>شارك رابط Kada Chat مع أصدقائك.</p>
+        <input id="inviteLink" type="text" readonly>
+        <button id="shareInviteBtn">مشاركة الرابط</button>
+        <button id="copyInviteBtn">نسخ الرابط</button>
+        <p id="inviteMessage"></p>
+      </section>
+
+      <section class="settings-page" id="addPersonPage" hidden>
+        <h3>👤 إضافة شخص</h3>
+        <p>اكتب البريد الإلكتروني للشخص الذي تريد إضافته.</p>
+        <input type="email" id="personEmail"
+          placeholder="البريد الإلكتروني" autocomplete="off">
+        <button id="searchPersonBtn">🔍 البحث عن شخص</button>
+        <div id="personResult" hidden>
+          <hr>
+          <h4 id="foundPersonName">اسم المستخدم</h4>
+          <p id="foundPersonEmail"></p>
+          <button id="addPersonBtn">➕ إضافة إلى جهات الاتصال</button>
+        </div>
+        <p id="personMessage"></p>
+      </section>
+
+    </div>
+
+    <button id="logoutBtn" class="logout settings-logout">
+      🚪 تسجيل الخروج
+    </button>
+
+    <div class="settings-footer">
+      <small>from</small>
+      <strong>Kada Chat</strong>
+    </div>
+
+  </div>
+</div>
+
+<script type="module" src="app.js"></script>
+<script type="module" src="sika.js"></script>
+
+</body>
+</html>
+
